@@ -1,0 +1,183 @@
+﻿{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <p class="eyebrow">INDUSTRIAL INTELLIGENCE PLATFORM</p>
+        <h1>Performance Analytics</h1>
+        <p class="subtitle">
+            Historical analysis of simulated industrial operating measurements.
+        </p>
+    </div>
+    <div class="live-status">
+        <span class="status-dot"></span>
+        HISTORICAL DATA
+    </div>
+</div>
+
+<section class="metrics-grid analytics-metrics">
+    <div class="metric-card">
+        <span class="metric-label">MONITORED ASSETS</span>
+        <h2>{{ asset_count }}</h2>
+        <p>Registered industrial assets</p>
+    </div>
+
+    <div class="metric-card">
+        <span class="metric-label">RECORDED MEASUREMENTS</span>
+        <h2>{{ reading_count }}</h2>
+        <p>Latest stored readings</p>
+    </div>
+
+    <div class="metric-card">
+        <span class="metric-label">DATA SOURCE</span>
+        <h2 class="normal-text">DATABASE</h2>
+        <p>SQLite historical records</p>
+    </div>
+
+    <div class="metric-card">
+        <span class="metric-label">DATA TYPE</span>
+        <h2 class="normal-text">SIMULATED</h2>
+        <p>Demonstration measurements</p>
+    </div>
+</section>
+
+<section class="chart-grid">
+    <div class="content-panel chart-panel">
+        <div class="section-heading">
+            <div>
+                <h2>Temperature Trend</h2>
+                <p>Operating temperature in degrees Celsius</p>
+            </div>
+            <span class="panel-tag">°C</span>
+        </div>
+        <div class="chart-container">
+            <canvas id="temperatureChart"></canvas>
+        </div>
+    </div>
+
+    <div class="content-panel chart-panel">
+        <div class="section-heading">
+            <div>
+                <h2>Vibration Trend</h2>
+                <p>Vibration velocity in millimetres per second</p>
+            </div>
+            <span class="panel-tag">mm/s</span>
+        </div>
+        <div class="chart-container">
+            <canvas id="vibrationChart"></canvas>
+        </div>
+    </div>
+
+    <div class="content-panel chart-panel">
+        <div class="section-heading">
+            <div>
+                <h2>Current Trend</h2>
+                <p>Electrical current in amperes</p>
+            </div>
+            <span class="panel-tag">A</span>
+        </div>
+        <div class="chart-container">
+            <canvas id="currentChart"></canvas>
+        </div>
+    </div>
+</section>
+
+{% if reading_count == 0 %}
+<section class="content-panel empty-state">
+    <h3>No historical readings available</h3>
+    <p>Run monitoring cycles from the Operations Overview to collect data.</p>
+</section>
+{% endif %}
+
+<script>
+    const chartLabels = {{ chart_labels | tojson }};
+    const temperatureData = {{ temperature_datasets | tojson }};
+    const vibrationData = {{ vibration_datasets | tojson }};
+    const currentData = {{ current_datasets | tojson }};
+
+    const chartColors = {
+        "Main Drive Motor": "#16C8DF",
+        "Cooling Water Pump": "#FF9F43",
+        "Primary Conveyor": "#A78BFA"
+    };
+    function createTrendChart(canvasId, datasets, unit) {
+        const canvas = document.getElementById(canvasId);
+
+        if (!canvas || chartLabels.length === 0) return;
+
+        new Chart(canvas, {
+            type: "line",
+            data: {
+                labels: chartLabels,
+                datasets: datasets.map((dataset) => {
+                    const color = chartColors[dataset.label] || "#94A3B8";
+
+                    return {
+                        label: dataset.label,
+                        data: dataset.data,
+                        borderColor: color,
+                        backgroundColor: color + "26",
+                        borderWidth: 2.5,
+                        pointRadius: 3,
+                        pointHoverRadius: 6,
+                        pointBackgroundColor: color,
+                        pointBorderColor: color,
+                        tension: 0.3,
+                        spanGaps: false
+                    };
+                })
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    intersect: false,
+                    mode: "index"
+                },
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: "#cbd5e1"
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return `${context.dataset.label}: ${context.parsed.y} ${unit}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: {
+                            color: "#8999ad",
+                            maxTicksLimit: 8
+                        },
+                        grid: {
+                            color: "rgba(137,153,173,0.08)"
+                        }
+                    },
+                    y: {
+                        title: {
+                            display: true,
+                            text: unit,
+                            color: "#8999ad"
+                        },
+                        ticks: {
+                            color: "#8999ad"
+                        },
+                        grid: {
+                            color: "rgba(137,153,173,0.12)"
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    createTrendChart("temperatureChart", temperatureData, "°C");
+    createTrendChart("vibrationChart", vibrationData, "mm/s");
+    createTrendChart("currentChart", currentData, "A");
+</script>
+{% endblock %}

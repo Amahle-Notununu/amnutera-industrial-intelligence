@@ -1,0 +1,68 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AMNUTERA | Industrial Intelligence</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-mark">A</div>
+            <div>
+                <h2>AMNUTERA</h2>
+                <span>INDUSTRIAL INTELLIGENCE</span>
+            </div>
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('main.dashboard') }}" class="nav-link">
+                ▦ &nbsp; Overview
+            </a>
+
+            <a href="{{ url_for('main.assets') }}" class="nav-link">
+                ◈ &nbsp; Asset Management
+            </a>
+
+            <a href="{{ url_for('main.analytics') }}" class="nav-link">
+                ▤ &nbsp; Analytics
+            </a>
+
+            <a href="{{ url_for('main.alerts') }}" class="nav-link">
+                ⚠ &nbsp; Alerts
+            </a>
+
+            <a href="{{ url_for('main.maintenance') }}" class="nav-link">
+                ◷ &nbsp; Maintenance
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <span class="status-dot"></span>
+            SYSTEM OPERATIONAL
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <span>ENGINEERING THE NEXT.</span>
+            <span class="environment-label">DEVELOPMENT ENVIRONMENT</span>
+        </header>
+
+        <div class="dashboard-content">
+            {% block content %}{% endblock %}
+        </div>
+
+        <footer>
+            AMNUTERA INDUSTRIAL INTELLIGENCE
+            <span>SIMULATED DATA · NOT CONNECTED TO PHYSICAL EQUIPMENT</span>
+        </footer>
+    </main>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+
+</body>
+</html>

@@ -1,0 +1,146 @@
+﻿{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <p class="eyebrow">INDUSTRIAL INTELLIGENCE PLATFORM</p>
+        <h1>Operations Overview</h1>
+        <p class="subtitle">Monitor industrial assets and operating conditions.</p>
+    </div>
+
+    <div class="monitoring-controls">
+        <div class="live-status">
+            <span class="status-dot"></span>
+            SIMULATION ENVIRONMENT
+        </div>
+        <button id="run-monitoring" class="primary-button">
+            Run monitoring cycle
+        </button>
+        <p id="monitoring-message" class="monitoring-message">
+            Ready to generate simulated readings.
+        </p>
+    </div>
+</div>
+
+<section class="metrics-grid">
+    <div class="metric-card">
+        <span class="metric-label">TOTAL ASSETS</span>
+        <h2>{{ total_assets }}</h2>
+        <p>Registered equipment</p>
+    </div>
+
+    <div class="metric-card">
+        <span class="metric-label">ACTIVE ALERTS</span>
+        <h2>{{ active_alerts }}</h2>
+        <p>Unacknowledged alerts</p>
+    </div>
+
+    <div class="metric-card">
+        <span class="metric-label">MONITORING</span>
+        <h2>{{ total_assets }}</h2>
+        <p>Assets registered</p>
+    </div>
+
+    <div class="metric-card">
+        <span class="metric-label">PLATFORM STATUS</span>
+        <h2 class="normal-text">ONLINE</h2>
+        <p>Application operational</p>
+    </div>
+</section>
+
+<section class="content-panel">
+    <div class="section-heading">
+        <div>
+            <h2>Registered Assets</h2>
+            <p>Industrial equipment monitoring register</p>
+        </div>
+        <span class="panel-tag">ASSET REGISTER</span>
+    </div>
+
+    {% if assets %}
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>ASSET CODE</th>
+                    <th>ASSET NAME</th>
+                    <th>TYPE</th>
+                    <th>LOCATION</th>
+                    <th>STATUS</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for asset in assets %}
+                <tr>
+                    <td>{{ asset.asset_code }}</td>
+                    <td>{{ asset.name }}</td>
+                    <td>{{ asset.asset_type }}</td>
+                    <td>{{ asset.location }}</td>
+                    <td>
+                        <span class="status-badge
+                            {% if asset.status == 'NORMAL' %}
+                                status-normal
+                            {% elif asset.status == 'WARNING' %}
+                                status-warning
+                            {% elif asset.status == 'CRITICAL' %}
+                                status-critical
+                            {% endif %}">
+                            {{ asset.status }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">⌁</div>
+        <h3>No assets registered yet</h3>
+        <p>Your industrial assets will appear here once registered.</p>
+    </div>
+    {% endif %}
+</section>
+
+<section class="content-panel">
+    <div class="section-heading">
+        <div>
+            <h2>Latest Sensor Readings</h2>
+            <p>Most recently recorded simulated measurements</p>
+        </div>
+        <span class="panel-tag">LIVE DATA FEED</span>
+    </div>
+
+    {% if latest_readings %}
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>ASSET</th>
+                    <th>TEMPERATURE</th>
+                    <th>VIBRATION</th>
+                    <th>CURRENT</th>
+                    <th>OPERATING STATUS</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for reading in latest_readings %}
+                <tr>
+                    <td>{{ reading.asset.name }}</td>
+                    <td>{{ "%.1f"|format(reading.temperature) }} °C</td>
+                    <td>{{ "%.2f"|format(reading.vibration) }} mm/s</td>
+                    <td>{{ "%.1f"|format(reading.current) }} A</td>
+                    <td>{{ reading.operating_status }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <h3>No measurements available</h3>
+        <p>Simulated sensor readings will appear here once monitoring begins.</p>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

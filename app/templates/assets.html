@@ -1,0 +1,144 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <p class="eyebrow">INDUSTRIAL ASSET REGISTER</p>
+        <h1>Asset Management</h1>
+        <p class="subtitle">
+            Register and manage monitored industrial equipment.
+        </p>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <span class="stat-label">REGISTERED ASSETS</span>
+        <h2>{{ total_assets }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-label">NORMAL</span>
+        <h2>{{ normal_count }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-label">WARNING</span>
+        <h2>{{ warning_count }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-label">CRITICAL</span>
+        <h2>{{ critical_count }}</h2>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h2>Register New Asset</h2>
+            <p class="muted-text">
+                Add industrial equipment to the monitoring environment.
+            </p>
+        </div>
+    </div>
+
+    <form method="POST" action="/assets/create" class="maintenance-form">
+
+        <div class="form-group">
+            <label for="asset_code">Asset Code</label>
+            <input
+                type="text"
+                id="asset_code"
+                name="asset_code"
+                placeholder="e.g. MTR-002"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="name">Asset Name</label>
+            <input
+                type="text"
+                id="name"
+                name="name"
+                placeholder="e.g. Secondary Drive Motor"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="asset_type">Asset Type</label>
+            <select id="asset_type" name="asset_type" required>
+                <option value="">Select asset type</option>
+                <option value="Electric Motor">Electric Motor</option>
+                <option value="Industrial Pump">Industrial Pump</option>
+                <option value="Conveyor System">Conveyor System</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="location">Installation Location</label>
+            <input
+                type="text"
+                id="location"
+                name="location"
+                placeholder="e.g. Production Plant B"
+                required
+            >
+        </div>
+
+        <button type="submit" class="primary-button">
+            Register Asset
+        </button>
+    </form>
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h2>Registered Assets</h2>
+            <p class="muted-text">
+                Overview of equipment in the simulation environment.
+            </p>
+        </div>
+    </div>
+
+    {% if assets %}
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>ASSET CODE</th>
+                    <th>ASSET NAME</th>
+                    <th>TYPE</th>
+                    <th>LOCATION</th>
+                    <th>CONDITION</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for asset in assets %}
+                <tr>
+                    <td><strong>{{ asset.asset_code }}</strong></td>
+                    <td>{{ asset.name }}</td>
+                    <td>{{ asset.asset_type }}</td>
+                    <td>{{ asset.location }}</td>
+                    <td>
+                        <span class="alert-badge">
+                            {{ asset.status }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <h3>No assets registered</h3>
+        <p>Register your first industrial asset above.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

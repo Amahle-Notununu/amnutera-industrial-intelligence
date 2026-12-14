@@ -1,0 +1,204 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <p class="eyebrow">ASSET RELIABILITY</p>
+        <h1>Maintenance Management</h1>
+        <p class="subtitle">
+            Record maintenance activities and track asset interventions.
+        </p>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <span class="stat-label">TOTAL RECORDS</span>
+        <h2>{{ total_records }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-label">PLANNED</span>
+        <h2>{{ planned_count }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-label">IN PROGRESS</span>
+        <h2>{{ progress_count }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-label">COMPLETED</span>
+        <h2>{{ completed_count }}</h2>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h2>Log Maintenance Activity</h2>
+            <p class="muted-text">
+                Create a maintenance record for a registered asset.
+            </p>
+        </div>
+    </div>
+
+    <form method="POST" action="/maintenance/create" class="maintenance-form">
+
+        <div class="form-group">
+            <label for="asset_id">Industrial Asset</label>
+            <select name="asset_id" id="asset_id" required>
+                <option value="">Select an asset</option>
+                {% for asset in assets %}
+                <option value="{{ asset.id }}">
+                    {{ asset.asset_code }} — {{ asset.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="observation">Observation / Issue</label>
+            <textarea
+                name="observation"
+                id="observation"
+                rows="3"
+                required
+                placeholder="Describe the observed condition..."
+            ></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="action_taken">Action Taken</label>
+            <textarea
+                name="action_taken"
+                id="action_taken"
+                rows="3"
+                placeholder="Describe the maintenance action..."
+            ></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="technician">Assigned Technician</label>
+            <input
+                type="text"
+                name="technician"
+                id="technician"
+                placeholder="Technician name"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="status">Maintenance Status</label>
+            <select name="status" id="status" required>
+                <option value="PLANNED">Planned</option>
+                <option value="IN PROGRESS">In Progress</option>
+                <option value="COMPLETED">Completed</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="scheduled_date">Scheduled Date</label>
+            <input
+                type="date"
+                name="scheduled_date"
+                id="scheduled_date"
+            >
+        </div>
+
+        <button type="submit" class="primary-button">
+            Save Maintenance Record
+        </button>
+
+    </form>
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h2>Maintenance History</h2>
+            <p class="muted-text">
+                Recorded maintenance activities across monitored assets.
+            </p>
+        </div>
+    </div>
+
+    {% if records %}
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>ASSET</th>
+                    <th>OBSERVATION</th>
+                    <th>ACTION TAKEN</th>
+                    <th>TECHNICIAN</th>
+                    <th>STATUS</th>
+                    <th>SCHEDULED DATE</th>
+                    <th>ACTION</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td>
+                        <strong>{{ record.asset.name }}</strong><br>
+                        <span class="muted-text">
+                            {{ record.asset.asset_code }}
+                        </span>
+                    </td>
+                    <td>{{ record.observation }}</td>
+                    <td>{{ record.action_taken or "Not recorded" }}</td>
+                    <td>{{ record.technician or "Unassigned" }}</td>
+                    <td>
+                        <span class="alert-badge">
+                            {{ record.status }}
+                        </span>
+                    </td>
+                    <td>
+                        {{ record.scheduled_date.strftime("%d %b %Y")
+                           if record.scheduled_date else "Not scheduled" }}
+                    </td>
+
+<td>
+    <form method="POST"
+          action="{{ url_for('main.update_maintenance', record_id=record.id) }}">
+
+        <select name="status" required>
+            <option value="PLANNED"
+                {% if record.status == "PLANNED" %}selected{% endif %}>
+                Planned
+            </option>
+
+            <option value="IN PROGRESS"
+                {% if record.status == "IN PROGRESS" %}selected{% endif %}>
+                In Progress
+            </option>
+
+            <option value="COMPLETED"
+                {% if record.status == "COMPLETED" %}selected{% endif %}>
+                Completed
+            </option>
+        </select>
+
+        <button type="submit" class="acknowledge-button">
+            Update
+        </button>
+    </form>
+</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <h3>No maintenance records yet</h3>
+        <p>
+            Maintenance activities will appear here once they have been
+            recorded.
+        </p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

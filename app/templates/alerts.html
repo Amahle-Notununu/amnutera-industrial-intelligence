@@ -1,0 +1,128 @@
+﻿{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <p class="eyebrow">INDUSTRIAL INTELLIGENCE PLATFORM</p>
+        <h1>Alert Management Centre</h1>
+        <p class="subtitle">Review and manage abnormal operating conditions.</p>
+    </div>
+
+    <div class="live-status">
+        <span class="status-dot"></span>
+        CONDITION MONITORING
+    </div>
+</div>
+
+<section class="metrics-grid">
+
+    <div class="metric-card">
+        <span class="metric-label">ACTIVE ALERTS</span>
+        <h2>{{ active_count }}</h2>
+        <p>Awaiting acknowledgement</p>
+    </div>
+
+    <div class="metric-card">
+        <span class="metric-label">CRITICAL ALERTS</span>
+        <h2 class="critical-text">{{ critical_count }}</h2>
+        <p>Highest priority conditions</p>
+    </div>
+
+    <div class="metric-card">
+        <span class="metric-label">WARNING ALERTS</span>
+        <h2 class="warning-text">{{ warning_count }}</h2>
+        <p>Conditions requiring review</p>
+    </div>
+
+    <div class="metric-card">
+        <span class="metric-label">TOTAL ALERTS</span>
+        <h2>{{ alerts|length }}</h2>
+        <p>Recorded alert history</p>
+    </div>
+
+</section>
+
+<section class="content-panel">
+
+    <div class="section-heading">
+        <div>
+            <h2>Alert Register</h2>
+            <p>Generated abnormal-condition notifications</p>
+        </div>
+        <span class="panel-tag">ALERT HISTORY</span>
+    </div>
+
+    {% if alerts %}
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>ASSET</th>
+                    <th>SEVERITY</th>
+                    <th>CONDITION</th>
+                    <th>RECOMMENDATION</th>
+                    <th>DATE</th>
+                    <th>STATUS</th>
+                    <th>ACTION</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for alert in alerts %}
+                <tr>
+                    <td>{{ alert.asset.name }}</td>
+
+                    <td>
+                        <span class="alert-badge {{ alert.severity|lower }}">
+                            {{ alert.severity }}
+                        </span>
+                    </td>
+
+                    <td>{{ alert.message }}</td>
+
+                    <td>{{ alert.recommendation or "Review asset condition." }}</td>
+
+                    <td>
+                        {{ alert.created_at.strftime("%d %b %Y %H:%M") }}
+                    </td>
+
+                    <td>
+                        {% if alert.acknowledged %}
+                            <span class="acknowledged">ACKNOWLEDGED</span>
+                        {% else %}
+                            <span class="unacknowledged">OPEN</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if not alert.acknowledged %}
+                        <form method="POST"
+                              action="{{ url_for('main.acknowledge_alert', alert_id=alert.id) }}">
+                            <button class="acknowledge-button" type="submit">
+                                Acknowledge
+                            </button>
+                        </form>
+                        {% else %}
+                            <span class="muted-text">Completed</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+        <h3>No alerts recorded</h3>
+        <p>Abnormal operating conditions will appear here when detected.</p>
+    </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}
